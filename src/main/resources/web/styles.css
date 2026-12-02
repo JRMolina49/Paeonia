@@ -457,11 +457,17 @@ input:focus-visible {
     }
 
     .section-backdrop > .card {
+        display: flex;
+        flex-direction: column;
         min-height: 0;
         flex: 1 1 auto;
     }
 
-    #cart-card {
+    #plant-list,
+    #listing-list,
+    #cart-list {
+        flex: 1 1 auto;
         min-height: 0;
+        overflow-y: auto;
     }
 }
