@@ -132,7 +132,11 @@ public final class PlantWebServer implements AutoCloseable
             ? image -> List.of(new Identification("Aloe vera",
                 "Aloe vera", "Aloe", 1.0))
             : new PlantNetIdentifier(apiKey);
-        PlantModel model = new PlantModel(identifier, DemoPlantCatalog.create());
+        PlantCatalog localCatalog = DemoPlantCatalog.create();
+        PlantCatalog catalog = demo
+            ? localCatalog
+            : OpenPlantbookCatalog.fromEnvironment(localCatalog);
+        PlantModel model = new PlantModel(identifier, catalog);
         if (demo)
         {
             ByteArrayOutputStream sampleImage = new ByteArrayOutputStream();

@@ -47,7 +47,10 @@ public class PlantController {
                 ? image -> List.of(new Identification("Aloe vera",
                     "Aloe vera", "Aloe", 1.0))
                 : new PlantNetIdentifier(apiKey);
-            PlantCatalog catalog = DemoPlantCatalog.create();
+            PlantCatalog localCatalog = DemoPlantCatalog.create();
+            PlantCatalog catalog = demo
+                ? localCatalog
+                : OpenPlantbookCatalog.fromEnvironment(localCatalog);
 
             PlantModel model = new PlantModel(identifier, catalog);
             if (demo) {

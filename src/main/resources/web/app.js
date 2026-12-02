@@ -164,8 +164,8 @@ function render(snapshot)
         }
         const care = plant.careText && plant.careText.trim()
             ? plant.careText
-            : "Care details are not in the demo catalog.";
-        card.append(makeElement("p", "care-text", `Care Instructions: ${care}`));
+            : "No care tips are available for this plant.";
+        card.append(makeElement("p", "care-text", `Care Tips: ${care}`));
         elements.plantList.append(card);
     });
 
@@ -279,7 +279,7 @@ async function initialize()
     try
     {
         const status = await request("/api/status");
-        elements.status.dataset.readyText = status.demo ? "Demo mode" : "Live PlantNet";
+        elements.status.dataset.readyText = status.demo ? "Demo mode" : "Ready";
         elements.status.textContent = elements.status.dataset.readyText;
         const snapshot = await request("/api/snapshot");
         render(snapshot);

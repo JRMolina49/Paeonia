@@ -311,10 +311,10 @@ public class PlantView extends JPanel
             scientificName.setAlignmentX(Component.LEFT_ALIGNMENT);
 
             String careText = plant.getCareText().isBlank()
-                ? "Care details are not in the demo catalog."
+                ? "No care tips are available for this plant."
                 : plant.getCareText();
             JTextArea careInstructions = new JTextArea(
-                "Care Instructions: " + careText);
+                "Care Tips: " + careText);
             careInstructions.setEditable(false);
             careInstructions.setLineWrap(true);
             careInstructions.setWrapStyleWord(true);

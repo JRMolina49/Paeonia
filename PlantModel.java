@@ -73,7 +73,8 @@ public class PlantModel
             {
                 throw new IllegalStateException("Identifier returned a null identification");
             }
-            CatalogResult details = catalog.lookup(result.getSpeciesId());
+            CatalogResult details = catalog.lookup(
+                result.getSpeciesId(), result.getCommonName());
             if (details == null)
             {
                 throw new IllegalStateException("Catalog returned a null result");

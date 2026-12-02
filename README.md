@@ -17,7 +17,9 @@ no payment is processed.
 - JDK 11 or newer (`java -version` and `javac -version`).
 - Maven (`mvn -version`). Maven downloads Gson and JUnit on the first build.
 - A graphical desktop to run the application. Tests can run headlessly.
-- A PlantNet API key and internet access for live identification only.
+- A PlantNet API key and internet access for live identification.
+- Open Plantbook OAuth credentials for live care information.
+- A Perenual API key is optional and enables the secondary live-care lookup.
 
 Run these commands from the repository root:
 
@@ -40,6 +42,9 @@ PlantNet reference photos.
 
 ```sh
 export PLANTNET_API_KEY="your-key-here"
+export OPENPLANTBOOK_CLIENT_ID="your-client-id"
+export OPENPLANTBOOK_CLIENT_SECRET="your-client-secret"
+export PERENUAL_API_KEY="your-perenual-key"
 java -cp "target/classes:target/dependency/*" PlantController
 ```
 
@@ -47,8 +52,24 @@ Without a nonblank key, startup selects demo mode automatically. In live mode,
 choose **Select Plant Image** and select a readable image. The application
 identifies it in a background worker, then displays the results and any supported
 PlantNet reference photos. Care information and sample listings are currently
-available only for aloe, monstera, and Chinese peony. Other recognized species
-can still be displayed, with a message when no sample listing is available.
+available offline only for aloe, monstera, and Chinese peony. Live care lookups
+may cover additional recognized species through Open Plantbook; coverage varies.
+Other recognized species can still be displayed, with a message when no sample
+listing is available.
+
+Open Plantbook care lookups require OAuth credentials from
+[open.plantbook.io/apikey](https://open.plantbook.io/apikey/). They are separate
+from the PlantNet key and can be set for either app mode using the environment
+variables shown above.
+
+When a successful Open Plantbook lookup has no exact species match or care
+fields, Paeonia tries Perenual using `PERENUAL_API_KEY`. Open Plantbook request
+errors are reported and do not trigger Perenual. Create or find the key in the
+[Perenual developer dashboard](https://perenual.com/user/developer).
+Perenual's Personal free tier currently allows 100 requests per day and species
+data for IDs 1-3000. Results are cached for the lifetime of the app. If neither
+source has care data, or a request fails, the card reports that and uses matching
+local tips when available.
 
 Use **Add Sample Item** to enqueue a listing and **Demo Checkout** to remove the
 oldest cart item. The cart remains intact when another plant is identified.
@@ -64,11 +85,27 @@ Start the browser app from the repository root:
 ```powershell
 mvn compile dependency:copy-dependencies -DincludeScope=runtime
 $env:PLANTNET_API_KEY = "your-key-here"
+$env:OPENPLANTBOOK_CLIENT_ID = "your-client-id"
+$env:OPENPLANTBOOK_CLIENT_SECRET = "your-client-secret"
+$env:PERENUAL_API_KEY = "your-perenual-key"
 java -cp "target\classes;target\dependency\*" PlantWebServer
 ```
 
 Open `http://localhost:8080` on the laptop. Use **Select Plant Image** to choose
-a photo. Without an API key the browser app starts in offline demo mode.
+a photo. Without a PlantNet API key the browser app starts in offline demo mode.
+
+Live identification uses PlantNet. In live mode, care tips are looked up through
+the Open Plantbook API using the plant's scientific name. Open Plantbook is a
+community-sourced service; coverage varies, and its API may rate-limit requests.
+If a successful Open Plantbook lookup has no care data for a species, the server
+tries Perenual. Open Plantbook request errors are reported without querying
+Perenual.
+Set the Open Plantbook variables and, optionally, `PERENUAL_API_KEY` in the same
+PowerShell session before starting the browser server. Perenual's Personal free
+tier currently allows 100 requests per day and covers species IDs 1-3000.
+Keep all API credentials server-side. Care lookups are cached in memory for the
+lifetime of the app. If care data are unavailable, Paeonia reports that and uses
+any matching local demo-catalog tips.
 
 To try it from a phone on the same private Wi-Fi, set a private access token and
 start the server with `--lan`:
@@ -107,6 +144,9 @@ server and use `--lan-live-demo`:
 
 ```powershell
 $env:PLANTNET_API_KEY = "your-key-here"
+$env:OPENPLANTBOOK_CLIENT_ID = "your-client-id"
+$env:OPENPLANTBOOK_CLIENT_SECRET = "your-client-secret"
+$env:PERENUAL_API_KEY = "your-perenual-key"
 java -cp "target\classes;target\dependency\*" PlantWebServer --lan-live-demo
 ```
 
@@ -135,7 +175,7 @@ To run just the core model and queue tests:
 mvn -Dtest=PlantModelTest,LinkedQueueTest test
 ```
 
-The suite uses **JUnit 4**, with **29 test methods across 18 test classes**.
+The suite uses **JUnit 4**, with **42 test methods across 20 test classes**.
 Maven discovers tests in `tests/`; results are written to
 `target/surefire-reports/`. A successful run reports zero failures and errors.
 These are JUnit tests, so run them through Maven or a JUnit runner rather than
@@ -152,7 +192,7 @@ instead of opening message dialogs.
 | Model | Identification, invalid/corrupt images, no matches, invalid service data, atomic state replacement, snapshots, cart validation, FIFO checkout, and cart retention across identifications. |
 | Queue | Normal enqueue/peek/dequeue, null enqueue, empty peek/dequeue, size and empty state, independent list copies, reuse after draining, and order after interleaved enqueues/dequeues. |
 | New reference-image state | Metadata parsing and getters, allowed URL validation, default attribution text, defensive copies, immutable lists, propagation into snapshots, and preservation after failed identification. |
-| Service implementations | Catalog filtering and validation; sample catalog entries; JPEG conversion; multipart upload format; successful, no-match, and failed HTTP responses; malformed response data. |
+| Service implementations | Catalog filtering and validation; sample catalog entries; JPEG conversion; multipart upload format; successful, no-match, and failed HTTP responses; malformed response data; Open Plantbook authentication, exact species matching, care mapping, caching, and rate-limit fallback; Perenual scientific/common-name matching, care mapping, caching, and error handling. |
 | Browser companion | Static page delivery, image identification endpoint, cart add/checkout flow, and access-token enforcement for LAN mode. |
 | Data classes | Constructor validation, getters, boundaries, and immutable snapshots/collections. |
 | Controller and view | Event wiring, background identification, busy controls, cart actions, replacement of displayed results, and error recovery. |
@@ -181,7 +221,7 @@ PlantView → PlantController → PlantModel → PlantIdentifier / PlantCatalog
 | Catalog and cart data | `CatalogResult`, `Listing`, `CartItem` |
 | Service contracts | `PlantIdentifier`, `PlantCatalog` |
 | PlantNet requests, parsing, and upload conversion | `PlantNetIdentifier`, `PlantImageEncoder`, `ServiceException` |
-| Local care information and sample listings | `LocalPlantCatalog`, `DemoPlantCatalog` |
+| Local care information, live care lookups, and sample listings | `LocalPlantCatalog`, `DemoPlantCatalog`, `OpenPlantbookCatalog`, `PerenualCareProvider` |
 | Actions, background work, and application startup | `PlantController` |
 | Swing rendering, file selection, and photo display | `PlantView` |
 
