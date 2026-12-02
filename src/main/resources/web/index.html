@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f0e7">
+    <title>Paeonia</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+    <main class="app-shell">
+        <header class="app-header">
+            <div>
+                <h1>Paeonia</h1>
+                <p class="subtitle">A little more connected to nature</p>
+            </div>
+            <span id="status" class="status-pill" role="status">Connecting...</span>
+        </header>
+
+        <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+
+        <section id="uploaded-card" class="card" hidden>
+            <h2>Your Photo</h2>
+            <img id="uploaded-photo" class="uploaded-photo" alt="Your selected plant">
+        </section>
+
+        <section class="card">
+            <h2>Plant Information</h2>
+            <div id="plant-list" class="stack">
+                <p class="empty-state">Select or photograph a plant to get started.</p>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Sample Listings <span class="subheading">(not for sale)</span></h2>
+            <div id="listing-list" class="stack">
+                <p class="empty-state">Identify a plant to see sample listings.</p>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Shopping Cart</h2>
+            <div id="cart-list" class="stack">
+                <p class="empty-state">Your cart is empty.</p>
+            </div>
+        </section>
+
+        <footer class="actions">
+            <button id="camera-button" class="button button-primary" type="button">
+                Open Camera
+            </button>
+            <button id="file-button" class="button button-secondary" type="button">
+                Select Plant Image
+            </button>
+            <button id="checkout-button" class="button button-secondary" type="button">
+                Demo Checkout
+            </button>
+            <input id="image-input" type="file" accept="image/*" hidden>
+            <input id="camera-input" type="file" accept="image/*" capture="environment" hidden>
+        </footer>
+        <p class="fine-print">Sample listings and checkout are demonstrations only. No order or payment is made.</p>
+    </main>
+
+    <dialog id="camera-dialog" class="dialog">
+        <div class="dialog-content">
+            <div class="dialog-heading">
+                <h2>Take a Plant Photo</h2>
+                <button id="close-camera" class="icon-button" type="button" aria-label="Close camera">×</button>
+            </div>
+            <video id="camera-preview" autoplay playsinline></video>
+            <p id="camera-hint" class="fine-print">Center the plant in the frame, then take a photo.</p>
+            <button id="capture-button" class="button button-primary" type="button">Take Photo</button>
+        </div>
+    </dialog>
+
+    <dialog id="access-dialog" class="dialog access-dialog">
+        <form id="access-form" class="dialog-content">
+            <h2>Connect to Paeonia</h2>
+            <p class="fine-print">Enter the access token set on the computer running Paeonia.</p>
+            <label for="access-token">Access token</label>
+            <input id="access-token" type="password" autocomplete="off" required>
+            <button class="button button-primary" type="submit">Connect</button>
+        </form>
+    </dialog>
+</body>
+</html>

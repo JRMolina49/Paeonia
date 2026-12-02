@@ -53,6 +53,46 @@ can still be displayed, with a message when no sample listing is available.
 Use **Add Sample Item** to enqueue a listing and **Demo Checkout** to remove the
 oldest cart item. The cart remains intact when another plant is identified.
 
+### Browser companion for phone and laptop cameras
+
+The original Swing application remains available. A matching responsive browser
+interface can also run on a laptop or phone and uses the same model, PlantNet
+service, catalog, and cart behavior.
+
+Start the browser app from the repository root:
+
+```powershell
+mvn compile dependency:copy-dependencies -DincludeScope=runtime
+$env:PLANTNET_API_KEY = "your-key-here"
+java -cp "target\classes;target\dependency\*" PlantWebServer
+```
+
+Open `http://localhost:8080` on the laptop. The browser camera preview works on
+localhost when camera permission is granted; **Select Plant Image** remains an
+alternative. Without an API key the browser app starts in offline demo mode.
+
+To try it from a phone on the same private Wi-Fi, set a private access token and
+start the server with `--lan`:
+
+```powershell
+$env:PAEONIA_WEB_TOKEN = "choose-a-long-private-token"
+java -cp "target\classes;target\dependency\*" PlantWebServer --lan
+```
+
+Open the printed laptop network address on the phone and enter that token when
+prompted. The phone browser can use its camera/photo picker through **Open
+Camera**. Direct live camera preview requires a secure HTTPS page; on a local
+HTTP network address, the browser falls back to the device's camera/photo
+picker. The laptop must stay running while the phone uses the app.
+
+`--lan` exposes the app to devices on the local network and requires
+`PAEONIA_WEB_TOKEN`. Use it only on a trusted private network, never on public
+Wi-Fi or as a public internet server. The token protects API actions, but local
+HTTP does not encrypt traffic. For reliable camera preview and access outside
+the local network, the browser app and Java service need to be deployed behind
+HTTPS with appropriate authentication. The server forwards uploaded images to
+PlantNet in live mode; it does not save them to disk.
+
 ## Run the Tests
 
 ```sh
@@ -65,7 +105,7 @@ To run just the core model and queue tests:
 mvn -Dtest=PlantModelTest,LinkedQueueTest test
 ```
 
-The suite uses **JUnit 4**, with **27 test methods across 17 test classes**.
+The suite uses **JUnit 4**, with **29 test methods across 18 test classes**.
 Maven discovers tests in `tests/`; results are written to
 `target/surefire-reports/`. A successful run reports zero failures and errors.
 These are JUnit tests, so run them through Maven or a JUnit runner rather than
@@ -83,6 +123,7 @@ instead of opening message dialogs.
 | Queue | Normal enqueue/peek/dequeue, null enqueue, empty peek/dequeue, size and empty state, independent list copies, reuse after draining, and order after interleaved enqueues/dequeues. |
 | New reference-image state | Metadata parsing and getters, allowed URL validation, default attribution text, defensive copies, immutable lists, propagation into snapshots, and preservation after failed identification. |
 | Service implementations | Catalog filtering and validation; sample catalog entries; JPEG conversion; multipart upload format; successful, no-match, and failed HTTP responses; malformed response data. |
+| Browser companion | Static page delivery, image identification endpoint, cart add/checkout flow, and access-token enforcement for LAN mode. |
 | Data classes | Constructor validation, getters, boundaries, and immutable snapshots/collections. |
 | Controller and view | Event wiring, background identification, busy controls, cart actions, replacement of displayed results, and error recovery. |
 
