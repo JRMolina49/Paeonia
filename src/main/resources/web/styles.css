@@ -75,7 +75,6 @@ h1 {
     border: 1px solid var(--outline);
     border-radius: 18px;
     background: var(--card);
-    box-shadow: 0 2px 8px rgb(35 37 31 / 4%);
 }
 
 .card h2,
@@ -269,7 +268,6 @@ input:focus-visible {
     border-radius: 18px;
     background: var(--card);
     color: var(--ink);
-    box-shadow: 0 16px 48px rgb(0 0 0 / 22%);
 }
 
 .dialog::backdrop {
