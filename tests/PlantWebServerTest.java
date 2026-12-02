@@ -1,4 +1,5 @@
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.net.InetSocketAddress;
@@ -99,6 +100,34 @@ public class PlantWebServerTest
                     .build(),
                 HttpResponse.BodyHandlers.ofString());
             assertEquals(200, allowed.statusCode());
+        }
+    }
+
+    @Test
+    public void serviceFailureShowsGenericErrorToBrowser() throws Exception
+    {
+        PlantModel model = new PlantModel(
+            image -> {
+                throw new ServiceException("PlantNet service returned status: 401");
+            },
+            speciesId -> new CatalogResult("", List.of()));
+
+        try (PlantWebServer server = new PlantWebServer(
+                new InetSocketAddress("127.0.0.1", 0), model, false, null))
+        {
+            server.start();
+            String url = "http://127.0.0.1:" + server.getAddress().getPort()
+                + "/api/identify";
+            HttpResponse<String> response = HttpClient.newHttpClient().send(
+                HttpRequest.newBuilder(URI.create(url))
+                    .header("Content-Type", "image/png")
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(TestSupport.image()))
+                    .build(),
+                HttpResponse.BodyHandlers.ofString());
+
+            assertEquals(502, response.statusCode());
+            assertTrue(response.body().contains("identification service is unavailable"));
+            assertFalse(response.body().contains("401"));
         }
     }
 }

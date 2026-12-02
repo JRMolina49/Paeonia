@@ -268,11 +268,13 @@ public final class PlantWebServer implements AutoCloseable
             }
             catch (ServiceException exception)
             {
+                System.err.println("PlantNet request failed: " + exception.getMessage());
                 sendError(exchange, 502,
                     "The identification service is unavailable. Please try again later.");
             }
             catch (IllegalStateException exception)
             {
+                System.err.println("PlantNet response was rejected: " + exception.getMessage());
                 sendError(exchange, 502,
                     "The identification service returned invalid data.");
             }

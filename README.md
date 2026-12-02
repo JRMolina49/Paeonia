@@ -93,6 +93,13 @@ the local network, the browser app and Java service need to be deployed behind
 HTTPS with appropriate authentication. The server forwards uploaded images to
 PlantNet in live mode; it does not save them to disk.
 
+If the browser reports that the identification service is unavailable, check
+the PowerShell window running `PlantWebServer` for a `PlantNet request failed`
+line. It reports only a status code or a generic failure message, not the API
+key. For example, HTTP 401 usually means the key was rejected; HTTP 429 means
+the service rate limit was reached. Do not share the API key when asking for
+help.
+
 ## Run the Tests
 
 ```sh
