@@ -8,23 +8,15 @@ const elements = {
     plantList: document.getElementById("plant-list"),
     listingList: document.getElementById("listing-list"),
     cartList: document.getElementById("cart-list"),
-    cameraButton: document.getElementById("camera-button"),
     fileButton: document.getElementById("file-button"),
     checkoutButton: document.getElementById("checkout-button"),
     imageInput: document.getElementById("image-input"),
-    cameraInput: document.getElementById("camera-input"),
-    cameraDialog: document.getElementById("camera-dialog"),
-    cameraPreview: document.getElementById("camera-preview"),
-    cameraHint: document.getElementById("camera-hint"),
-    captureButton: document.getElementById("capture-button"),
-    closeCamera: document.getElementById("close-camera"),
     accessDialog: document.getElementById("access-dialog"),
     accessForm: document.getElementById("access-form"),
     accessToken: document.getElementById("access-token")
 };
 
 let accessToken = null;
-let cameraStream = null;
 let busy = false;
 let uploadedPhotoUrl = null;
 elements.status.dataset.readyText = "Ready";
@@ -94,7 +86,6 @@ function showMessage(message, isError)
 function setBusy(isBusy)
 {
     busy = isBusy;
-    elements.cameraButton.disabled = isBusy;
     elements.fileButton.disabled = isBusy;
     elements.checkoutButton.disabled = isBusy
         || !elements.cartList.querySelector(".cart-row");
@@ -283,68 +274,6 @@ async function identifyImage(image)
     }
 }
 
-function stopCamera()
-{
-    if (cameraStream)
-    {
-        cameraStream.getTracks().forEach((track) => track.stop());
-        cameraStream = null;
-    }
-    elements.cameraPreview.srcObject = null;
-}
-
-async function openCamera()
-{
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
-    {
-        showMessage(
-            "Live camera preview needs a secure page. Use the camera/photo picker instead.",
-            false);
-        elements.cameraInput.click();
-        return;
-    }
-
-    try
-    {
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-            audio: false,
-            video: { facingMode: { ideal: "environment" } }
-        });
-        elements.cameraPreview.srcObject = cameraStream;
-        elements.cameraDialog.showModal();
-    }
-    catch (error)
-    {
-        showMessage(
-            "Camera access is unavailable. Allow camera access or select an image instead.",
-            true);
-    }
-}
-
-function takePhoto()
-{
-    const video = elements.cameraPreview;
-    if (!video.videoWidth || !video.videoHeight)
-    {
-        showMessage("The camera is still starting. Try again in a moment.", true);
-        return;
-    }
-    const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
-    canvas.toBlob((image) => {
-        if (!image)
-        {
-            showMessage("Unable to capture an image from the camera.", true);
-            return;
-        }
-        elements.cameraDialog.close();
-        stopCamera();
-        identifyImage(image);
-    }, "image/jpeg", 0.92);
-}
-
 async function initialize()
 {
     try
@@ -367,7 +296,6 @@ async function initialize()
     }
 }
 
-elements.cameraButton.addEventListener("click", openCamera);
 elements.fileButton.addEventListener("click", () => elements.imageInput.click());
 function handleImageSelection(input)
 {
@@ -379,10 +307,6 @@ function handleImageSelection(input)
     input.value = "";
 }
 elements.imageInput.addEventListener("change", () => handleImageSelection(elements.imageInput));
-elements.cameraInput.addEventListener("change", () => handleImageSelection(elements.cameraInput));
-elements.captureButton.addEventListener("click", takePhoto);
-elements.closeCamera.addEventListener("click", () => elements.cameraDialog.close());
-elements.cameraDialog.addEventListener("close", stopCamera);
 elements.checkoutButton.addEventListener("click", checkout);
 elements.accessDialog.addEventListener("cancel", () => {
     elements.accessToken.value = "";

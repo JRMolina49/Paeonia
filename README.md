@@ -15,10 +15,8 @@ no payment is processed.
 ### Requirements
 
 - JDK 11 or newer (`java -version` and `javac -version`).
-- Maven (`mvn -version`). Maven downloads Gson, webcam-capture, and JUnit on
-  the first build.
+- Maven (`mvn -version`). Maven downloads Gson and JUnit on the first build.
 - A graphical desktop to run the application. Tests can run headlessly.
-- A connected, permitted webcam for the Swing **Open Camera** action.
 - A PlantNet API key and internet access for live identification only.
 
 Run these commands from the repository root:
@@ -52,14 +50,10 @@ PlantNet reference photos. Care information and sample listings are currently
 available only for aloe, monstera, and Chinese peony. Other recognized species
 can still be displayed, with a message when no sample listing is available.
 
-Use **Open Camera** to preview a connected webcam and identify a captured photo.
-Camera access depends on the operating system's camera privacy settings; image
-selection remains available if a camera cannot be opened.
-
 Use **Add Sample Item** to enqueue a listing and **Demo Checkout** to remove the
 oldest cart item. The cart remains intact when another plant is identified.
 
-### Browser companion for phone and laptop cameras
+### Browser companion for phone and laptop
 
 The original Swing application remains available. A matching responsive browser
 interface can also run on a laptop or phone and uses the same model, PlantNet
@@ -73,9 +67,8 @@ $env:PLANTNET_API_KEY = "your-key-here"
 java -cp "target\classes;target\dependency\*" PlantWebServer
 ```
 
-Open `http://localhost:8080` on the laptop. The browser camera preview works on
-localhost when camera permission is granted; **Select Plant Image** remains an
-alternative. Without an API key the browser app starts in offline demo mode.
+Open `http://localhost:8080` on the laptop. Use **Select Plant Image** to choose
+a photo. Without an API key the browser app starts in offline demo mode.
 
 To try it from a phone on the same private Wi-Fi, set a private access token and
 start the server with `--lan`:
@@ -86,18 +79,42 @@ java -cp "target\classes;target\dependency\*" PlantWebServer --lan
 ```
 
 Open the printed laptop network address on the phone and enter that token when
-prompted. The phone browser can use its camera/photo picker through **Open
-Camera**. Direct live camera preview requires a secure HTTPS page; on a local
-HTTP network address, the browser falls back to the device's camera/photo
-picker. The laptop must stay running while the phone uses the app.
+prompted. Use **Select Plant Image** to choose a photo on the phone. The laptop
+must stay running while the phone uses the app.
 
 `--lan` exposes the app to devices on the local network and requires
 `PAEONIA_WEB_TOKEN`. Use it only on a trusted private network, never on public
 Wi-Fi or as a public internet server. The token protects API actions, but local
-HTTP does not encrypt traffic. For reliable camera preview and access outside
-the local network, the browser app and Java service need to be deployed behind
-HTTPS with appropriate authentication. The server forwards uploaded images to
-PlantNet in live mode; it does not save them to disk.
+HTTP does not encrypt traffic. For access outside the local network, the browser
+app and Java service need to be deployed behind HTTPS with appropriate
+authentication. The server forwards uploaded images to PlantNet in live mode;
+it does not save them to disk.
+
+For a token-free phone demonstration on a trusted private Wi-Fi, use
+`--lan-demo` instead:
+
+```powershell
+java -cp "target\classes;target\dependency\*" PlantWebServer --lan-demo
+```
+
+Open the printed laptop network address on the phone; no access-token prompt
+will appear. This mode always uses the offline demo identification, even if a
+PlantNet API key is configured. Anyone on the same network can use the demo,
+so do not use it on public or untrusted Wi-Fi.
+
+For a prompt-free live PlantNet phone demonstration, set the API key on the
+server and use `--lan-live-demo`:
+
+```powershell
+$env:PLANTNET_API_KEY = "your-key-here"
+java -cp "target\classes;target\dependency\*" PlantWebServer --lan-live-demo
+```
+
+Open the printed laptop network address on the phone; no access-token prompt
+will appear. This mode exposes live identification without authentication, so
+any device on the same network can make PlantNet requests and consume your API
+quota. Use it only on a trusted private Wi-Fi. For protected live access, use
+`--lan` with `PAEONIA_WEB_TOKEN` instead.
 
 If the browser reports that the identification service is unavailable, check
 the PowerShell window running `PlantWebServer` for a `PlantNet request failed`
@@ -246,7 +263,7 @@ by the view.
 - Live PlantNet credentials, real image recognition, and reference-photo downloads
   have not been verified by the automated suite. Local HTTP tests check the
   request/response contract, not the live service.
-- Camera capture is not implemented; users select an image file.
+- Direct camera capture is unavailable; users select an image file.
 - PlantDex and location pinning are planned stretch goals and are not implemented yet.
 - The local catalog has only three species. Listings, prices, and checkout are
   sample data, with no real seller, order, or payment integration.
@@ -278,7 +295,7 @@ each will need model-level normal/bad-input tests and a controller/view path.
 Conrad owns UI improvements and the demo.
 
 The existing reference photos, offline demo, and error recovery remain part of
-the build. Camera capture, persistent carts, a large catalog, and real
+the build. Direct camera capture, persistent carts, a large catalog, and real
 seller/payment integration are outside the committed final-build scope.
 
 ### Three-minute demo

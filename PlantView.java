@@ -3,7 +3,6 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
-import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
@@ -12,9 +11,6 @@ import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.Insets;
 import java.awt.RenderingHints;
-import java.awt.Window;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -48,13 +44,9 @@ import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
-import javax.swing.Timer;
 import javax.swing.border.AbstractBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
-
-import com.github.sarxos.webcam.Webcam;
-import com.github.sarxos.webcam.WebcamPanel;
 
 /**
  * Phone-inspired Swing view for plant identification and the demo shopping flow.
@@ -73,7 +65,6 @@ public class PlantView extends JPanel
         .connectTimeout(Duration.ofSeconds(5))
         .build();
 
-    private final JButton cameraButton;
     private final JButton selectImageButton;
     private final JButton checkoutButton;
     private final JLabel statusLabel;
@@ -89,7 +80,6 @@ public class PlantView extends JPanel
 
     private PlantController controller;
     private boolean busy;
-    private boolean cameraStarting;
 
     public PlantView()
     {
@@ -154,8 +144,6 @@ public class PlantView extends JPanel
         contentScroll.getVerticalScrollBar().setUnitIncrement(16);
         add(contentScroll, BorderLayout.CENTER);
 
-        cameraButton = createButton("Open Camera", MOSS, Color.WHITE);
-        cameraButton.addActionListener(e -> openCamera());
         selectImageButton = createButton("Select Plant Image", MOSS, Color.WHITE);
         checkoutButton = createButton("Demo Checkout", CARD, MOSS_DARK);
         checkoutButton.setBorder(new RoundedBorder(MOSS, 18));
@@ -168,9 +156,8 @@ public class PlantView extends JPanel
         });
         selectImageButton.addActionListener(e -> chooseImage());
 
-        JPanel actions = new JPanel(new GridLayout(1, 3, 10, 0));
+        JPanel actions = new JPanel(new GridLayout(1, 2, 10, 0));
         actions.setOpaque(false);
-        actions.add(cameraButton);
         actions.add(selectImageButton);
         actions.add(checkoutButton);
         add(actions, BorderLayout.SOUTH);
@@ -220,208 +207,6 @@ public class PlantView extends JPanel
     public void setController(PlantController controller)
     {
         this.controller = controller;
-    }
-
-    private void openCamera()
-    {
-        if (busy || cameraStarting)
-        {
-            return;
-        }
-        cameraStarting = true;
-        cameraButton.setEnabled(false);
-        new SwingWorker<Webcam, Void>()
-        {
-            @Override
-            protected Webcam doInBackground()
-            {
-                return Webcam.getDefault();
-            }
-
-            @Override
-            protected void done()
-            {
-                try
-                {
-                    Webcam webcam = get();
-                    if (webcam == null)
-                    {
-                        showMessage("No camera was found. Connect a camera or select an image file.");
-                    }
-                    else if (busy)
-                    {
-                        showMessage("Wait for plant identification to finish before opening the camera.");
-                    }
-                    else
-                    {
-                        showCameraDialog(webcam);
-                    }
-                }
-                catch (InterruptedException exception)
-                {
-                    Thread.currentThread().interrupt();
-                    showMessage("Camera startup was interrupted. Please try again.");
-                }
-                catch (ExecutionException exception)
-                {
-                    System.err.println("Camera startup failed: " + exception.getCause());
-                    showMessage("Unable to start the camera. Check camera permissions or select an image file.");
-                }
-                finally
-                {
-                    cameraStarting = false;
-                    cameraButton.setEnabled(!busy);
-                }
-            }
-        }.execute();
-    }
-
-    private void showCameraDialog(Webcam webcam)
-    {
-        Window owner = SwingUtilities.getWindowAncestor(this);
-        JDialog dialog = new JDialog(owner, "Take a Plant Photo",
-            Dialog.ModalityType.APPLICATION_MODAL);
-        dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
-
-        WebcamPanel preview = new WebcamPanel(webcam,
-            new Dimension(640, 360), true);
-        JLabel hint = new JLabel("Starting camera...");
-        JButton captureButton = createButton("Take Photo", MOSS, Color.WHITE);
-        JButton cancelButton = createButton("Cancel", CARD, MOSS_DARK);
-        cancelButton.setBorder(new RoundedBorder(MOSS, 18));
-        captureButton.setEnabled(false);
-
-        JPanel actions = new JPanel(new GridLayout(1, 2, 10, 0));
-        actions.add(captureButton);
-        actions.add(cancelButton);
-        JPanel content = new JPanel(new BorderLayout(0, 10));
-        content.setBorder(new EmptyBorder(12, 12, 12, 12));
-        content.add(hint, BorderLayout.NORTH);
-        content.add(preview, BorderLayout.CENTER);
-        content.add(actions, BorderLayout.SOUTH);
-        dialog.setContentPane(content);
-
-        long startupTime = System.nanoTime();
-        Timer cameraReadyTimer = new Timer(200, event ->
-        {
-            if (webcam.isOpen())
-            {
-                hint.setText("Center the plant in view, then take a photo.");
-                captureButton.setEnabled(true);
-                ((Timer)event.getSource()).stop();
-            }
-            else if (System.nanoTime() - startupTime > Duration.ofSeconds(15).toNanos())
-            {
-                hint.setText("Camera unavailable. Check camera permissions or close this window.");
-                ((Timer)event.getSource()).stop();
-            }
-        });
-        dialog.addWindowListener(new WindowAdapter()
-        {
-            @Override
-            public void windowClosed(WindowEvent event)
-            {
-                cameraReadyTimer.stop();
-                stopCamera(preview);
-            }
-        });
-        captureButton.addActionListener(e ->
-        {
-            if (webcam.isOpen())
-            {
-                captureButton.setEnabled(false);
-                preview.pause();
-                captureCameraImage(webcam, preview, dialog, captureButton);
-            }
-        });
-        cancelButton.addActionListener(e -> dialog.dispose());
-
-        dialog.pack();
-        dialog.setLocationRelativeTo(this);
-        cameraReadyTimer.start();
-        dialog.setVisible(true);
-    }
-
-    private void captureCameraImage(Webcam webcam, WebcamPanel preview,
-            JDialog dialog, JButton captureButton)
-    {
-        new SwingWorker<byte[], Void>()
-        {
-            @Override
-            protected byte[] doInBackground() throws IOException
-            {
-                BufferedImage image = webcam.getImage();
-                if (image == null)
-                {
-                    throw new IOException("Camera did not return an image.");
-                }
-                ByteArrayOutputStream output = new ByteArrayOutputStream();
-                if (!ImageIO.write(image, "png", output))
-                {
-                    throw new IOException("Unable to encode the camera image.");
-                }
-                return output.toByteArray();
-            }
-
-            @Override
-            protected void done()
-            {
-                try
-                {
-                    byte[] image = get();
-                    dialog.dispose();
-                    if (controller != null)
-                    {
-                        controller.identifyPhoto(image);
-                    }
-                }
-                catch (InterruptedException exception)
-                {
-                    Thread.currentThread().interrupt();
-                    preview.resume();
-                    captureButton.setEnabled(true);
-                    showMessage("Photo capture was interrupted. Please try again.");
-                }
-                catch (ExecutionException exception)
-                {
-                    System.err.println("Camera capture failed: " + exception.getCause());
-                    preview.resume();
-                    captureButton.setEnabled(true);
-                    showMessage("Unable to capture a photo. Please try again or select an image file.");
-                }
-            }
-        }.execute();
-    }
-
-    private static void stopCamera(WebcamPanel preview)
-    {
-        new SwingWorker<Void, Void>()
-        {
-            @Override
-            protected Void doInBackground()
-            {
-                preview.stop();
-                return null;
-            }
-
-            @Override
-            protected void done()
-            {
-                try
-                {
-                    get();
-                }
-                catch (InterruptedException exception)
-                {
-                    Thread.currentThread().interrupt();
-                    System.err.println("Interrupted while stopping the camera.");
-                }
-                catch (ExecutionException exception)
-                {
-                    System.err.println("Camera shutdown failed: " + exception.getCause());
-                }
-            }
-        }.execute();
     }
 
     private void chooseImage()
@@ -766,7 +551,6 @@ public class PlantView extends JPanel
                 }
             }
         }
-        cameraButton.setEnabled(!busy && !cameraStarting);
         selectImageButton.setEnabled(!busy);
         checkoutButton.setEnabled(!busy);
         statusLabel.setText(busy ? "Identifying..." : "Ready");

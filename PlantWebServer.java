@@ -25,8 +25,8 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 /**
- * Serves the camera-capable browser interface and forwards its actions to the
- * existing model. By default, the server is available only on this computer.
+ * Serves the browser interface and forwards its actions to the existing model.
+ * By default, the server is available only on this computer.
  */
 public final class PlantWebServer implements AutoCloseable
 {
@@ -59,12 +59,24 @@ public final class PlantWebServer implements AutoCloseable
     public static void main(String[] args) throws IOException
     {
         boolean allowLan = false;
+        boolean lanDemo = false;
+        boolean lanLiveDemo = false;
         int port = DEFAULT_PORT;
         for (String arg : args)
         {
             if ("--lan".equals(arg))
             {
                 allowLan = true;
+            }
+            else if ("--lan-demo".equals(arg))
+            {
+                allowLan = true;
+                lanDemo = true;
+            }
+            else if ("--lan-live-demo".equals(arg))
+            {
+                allowLan = true;
+                lanLiveDemo = true;
             }
             else if (arg.startsWith("--port="))
             {
@@ -82,6 +94,11 @@ public final class PlantWebServer implements AutoCloseable
                 throw new IllegalArgumentException("Unknown option: " + arg);
             }
         }
+        if (lanDemo && lanLiveDemo)
+        {
+            throw new IllegalArgumentException(
+                "--lan-demo and --lan-live-demo cannot be used together");
+        }
         if (port < 1 || port > 65535)
         {
             throw new IllegalArgumentException("Port must be between 1 and 65535");
@@ -92,17 +109,25 @@ public final class PlantWebServer implements AutoCloseable
             InetAddress.getLoopbackAddress(), port);
         if (allowLan)
         {
-            accessToken = System.getenv("PAEONIA_WEB_TOKEN");
-            if (accessToken == null || accessToken.isBlank())
+            if (!lanDemo && !lanLiveDemo)
             {
-                throw new IllegalStateException(
-                    "Set PAEONIA_WEB_TOKEN before using --lan");
+                accessToken = System.getenv("PAEONIA_WEB_TOKEN");
+                if (accessToken == null || accessToken.isBlank())
+                {
+                    throw new IllegalStateException(
+                        "Set PAEONIA_WEB_TOKEN before using --lan");
+                }
             }
             address = new InetSocketAddress(port);
         }
 
         String apiKey = System.getenv("PLANTNET_API_KEY");
-        boolean demo = apiKey == null || apiKey.isBlank();
+        if (lanLiveDemo && (apiKey == null || apiKey.isBlank()))
+        {
+            throw new IllegalStateException(
+                "Set PLANTNET_API_KEY before using --lan-live-demo");
+        }
+        boolean demo = lanDemo || apiKey == null || apiKey.isBlank();
         PlantIdentifier identifier = demo
             ? image -> List.of(new Identification("Aloe vera",
                 "Aloe vera", "Aloe", 1.0))
@@ -126,8 +151,25 @@ public final class PlantWebServer implements AutoCloseable
         {
             System.out.println("Laptop: http://localhost:" + port);
             printLanAddresses(port);
-            System.out.println("The browser will ask for the PAEONIA_WEB_TOKEN value.");
-            System.out.println("Use this only on a trusted private network; this local server uses HTTP.");
+            if (lanDemo)
+            {
+                System.out.println(
+                    "WARNING: Token-free demo mode; any device on this local network can access it.");
+            }
+            else if (lanLiveDemo)
+            {
+                System.out.println(
+                    "WARNING: Token-free live mode; any device on this local network can make PlantNet requests.");
+                System.out.println(
+                    "Requests may consume the configured PlantNet API quota.");
+            }
+            else
+            {
+                System.out.println(
+                    "The browser will ask for the PAEONIA_WEB_TOKEN value.");
+            }
+            System.out.println(
+                "Use this only on a trusted private network; this local server uses HTTP.");
         }
         else
         {
