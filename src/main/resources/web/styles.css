@@ -77,6 +77,19 @@ h1 {
     background: var(--card);
 }
 
+.section-backdrop {
+    display: flex;
+    margin-bottom: 13px;
+    padding: 10px;
+    background: #ffffff;
+}
+
+.section-backdrop > .card {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
 .card h2,
 .dialog h2 {
     margin: 0 0 12px;
@@ -326,19 +339,129 @@ input:focus-visible {
 
 @media (min-width: 760px) {
     .app-shell {
-        width: min(100%, 720px);
-        padding: 26px 24px;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 1440px;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        padding: clamp(18px, 2.5vw, 36px);
     }
 
     .app-header {
-        margin-bottom: 20px;
+        flex: 0 0 auto;
+        margin-bottom: clamp(14px, 2vh, 24px);
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    .status-pill {
+        border-radius: 0;
+    }
+
+    .content-area {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 1px 2px 0 0;
+    }
+
+    .section-backdrop {
+        margin-bottom: clamp(12px, 1.5vh, 18px);
     }
 
     .card {
-        padding: 17px;
+        flex: 0 0 auto;
+        margin-bottom: clamp(12px, 1.5vh, 18px);
+        padding: 0 12px 12px;
+    }
+
+    .card > h2 {
+        display: table;
+        max-width: 100%;
+        margin: -9px 0 12px -12px;
+        padding: 0 5px;
+        background: var(--card);
+        font-size: 14px;
+        line-height: 1.2;
+    }
+
+    .plant-result,
+    .listing-row,
+    .cart-row {
+        border-radius: 0;
+    }
+
+    .plant-result h3 {
+        font-size: 16px;
+    }
+
+    .cart-row {
+        padding: 7px 11px;
+        background: transparent;
     }
 
     .actions {
+        flex: 0 0 auto;
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: clamp(12px, 1.5vh, 18px) 0 0;
+        gap: 10px;
+    }
+
+    .fine-print {
+        flex: 0 0 auto;
+        margin: 10px 0 0;
+    }
+}
+
+@media (min-width: 1000px) {
+    .content-area {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.85fr);
+        grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas:
+            "message message"
+            "photo photo"
+            "plant listings"
+            "plant cart";
+        align-content: start;
+        gap: clamp(12px, 1.5vh, 20px) clamp(16px, 2vw, 28px);
+    }
+
+    .content-area > .message {
+        grid-area: message;
+    }
+
+    .content-area > #uploaded-card {
+        grid-area: photo;
+    }
+
+    #plant-section-backdrop {
+        grid-area: plant;
+    }
+
+    #listings-section-backdrop {
+        grid-area: listings;
+    }
+
+    #cart-section-backdrop {
+        grid-area: cart;
+    }
+
+    .section-backdrop {
+        min-height: 0;
+        margin-bottom: 0;
+    }
+
+    .section-backdrop > .card {
+        min-height: 0;
+        flex: 1 1 auto;
+    }
+
+    #cart-card {
+        min-height: 0;
     }
 }

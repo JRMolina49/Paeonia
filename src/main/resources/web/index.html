@@ -18,33 +18,41 @@
             <span id="status" class="status-pill" role="status">Connecting...</span>
         </header>
 
-        <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+        <div class="content-area">
+            <p id="message" class="message" role="status" aria-live="polite" hidden></p>
 
-        <section id="uploaded-card" class="card" hidden>
-            <h2>Your Photo</h2>
-            <img id="uploaded-photo" class="uploaded-photo" alt="Your selected plant">
-        </section>
+            <section id="uploaded-card" class="card" hidden>
+                <h2>Your Photo</h2>
+                <img id="uploaded-photo" class="uploaded-photo" alt="Your selected plant">
+            </section>
 
-        <section class="card">
-            <h2>Plant Information</h2>
-            <div id="plant-list" class="stack">
-                <p class="empty-state">Select or photograph a plant to get started.</p>
+            <div id="plant-section-backdrop" class="section-backdrop">
+                <section id="plant-card" class="card">
+                    <h2>Plant Information</h2>
+                    <div id="plant-list" class="stack">
+                        <p class="empty-state">Select or photograph a plant to get started.</p>
+                    </div>
+                </section>
             </div>
-        </section>
 
-        <section class="card">
-            <h2>Sample Listings <span class="subheading">(not for sale)</span></h2>
-            <div id="listing-list" class="stack">
-                <p class="empty-state">Identify a plant to see sample listings.</p>
+            <div id="listings-section-backdrop" class="section-backdrop">
+                <section id="listings-card" class="card">
+                    <h2>Sample Listings <span class="subheading">(not for sale)</span></h2>
+                    <div id="listing-list" class="stack">
+                        <p class="empty-state">Identify a plant to see sample listings.</p>
+                    </div>
+                </section>
             </div>
-        </section>
 
-        <section class="card">
-            <h2>Shopping Cart</h2>
-            <div id="cart-list" class="stack">
-                <p class="empty-state">Your cart is empty.</p>
+            <div id="cart-section-backdrop" class="section-backdrop">
+                <section id="cart-card" class="card">
+                    <h2>Shopping Cart</h2>
+                    <div id="cart-list" class="stack">
+                        <p class="empty-state">Your cart is empty.</p>
+                    </div>
+                </section>
             </div>
-        </section>
+        </div>
 
         <footer class="actions">
             <button id="camera-button" class="button button-primary" type="button">

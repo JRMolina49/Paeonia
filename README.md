@@ -15,8 +15,10 @@ no payment is processed.
 ### Requirements
 
 - JDK 11 or newer (`java -version` and `javac -version`).
-- Maven (`mvn -version`). Maven downloads Gson and JUnit on the first build.
+- Maven (`mvn -version`). Maven downloads Gson, webcam-capture, and JUnit on
+  the first build.
 - A graphical desktop to run the application. Tests can run headlessly.
+- A connected, permitted webcam for the Swing **Open Camera** action.
 - A PlantNet API key and internet access for live identification only.
 
 Run these commands from the repository root:
@@ -49,6 +51,10 @@ identifies it in a background worker, then displays the results and any supporte
 PlantNet reference photos. Care information and sample listings are currently
 available only for aloe, monstera, and Chinese peony. Other recognized species
 can still be displayed, with a message when no sample listing is available.
+
+Use **Open Camera** to preview a connected webcam and identify a captured photo.
+Camera access depends on the operating system's camera privacy settings; image
+selection remains available if a camera cannot be opened.
 
 Use **Add Sample Item** to enqueue a listing and **Demo Checkout** to remove the
 oldest cart item. The cart remains intact when another plant is identified.
