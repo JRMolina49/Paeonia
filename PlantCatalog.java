@@ -12,4 +12,15 @@ public interface PlantCatalog
      * @throws IllegalArgumentException if the identifier is null or blank
      */
     CatalogResult lookup(String speciesId);
+
+    /**
+     * Looks up a species, optionally using its common name as an alternate search term.
+     * @param speciesId non-blank species identifier
+     * @param commonName common name that may help locate a matching catalog entry
+     * @return the catalog result for the species
+     */
+    default CatalogResult lookup(String speciesId, String commonName)
+    {
+        return lookup(speciesId);
+    }
 }

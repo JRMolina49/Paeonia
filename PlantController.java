@@ -47,7 +47,10 @@ public class PlantController {
                 ? image -> List.of(new Identification("Aloe vera",
                     "Aloe vera", "Aloe", 1.0))
                 : new PlantNetIdentifier(apiKey);
-            PlantCatalog catalog = DemoPlantCatalog.create();
+            PlantCatalog localCatalog = DemoPlantCatalog.create();
+            PlantCatalog catalog = demo
+                ? localCatalog
+                : OpenPlantbookCatalog.fromEnvironment(localCatalog);
 
             PlantModel model = new PlantModel(identifier, catalog);
             if (demo) {
@@ -89,7 +92,7 @@ public class PlantController {
             return;
         }
         if (image == null || image.length == 0) {
-            view.showMessage("Please fix the camera or put a plant image in view.");
+            view.showMessage("Please select a valid plant image.");
             return;
         }
 
@@ -144,16 +147,10 @@ public class PlantController {
         }
     }
 
-    /** Informs the user that the camera cannot be used. */
-    public void cameraUnavailable() {
-        view.showMessage("Camera access is unavailable. Please enable camera "
-            + "access in your settings, or select an image file instead.");
-    }
-
     private void handleIdentifyFailure(Throwable cause) {
         if (cause instanceof IllegalArgumentException) {
             // invalid image, or no plant recognized in it
-            view.showMessage("No plant was identified. Please select or take "
+            view.showMessage("No plant was identified. Please select "
                 + "a clear image of a plant.");
         } else if (cause instanceof ServiceException) {
             view.showMessage("The identification service is unavailable. "

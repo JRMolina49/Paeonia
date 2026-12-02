@@ -1,0 +1,456 @@
+:root {
+    color-scheme: light;
+    --beige: #f4f0e7;
+    --card: #ffffff;
+    --soft-card: #f8f7f2;
+    --moss: #60734e;
+    --moss-dark: #445638;
+    --ink: #23251f;
+    --muted: #74776e;
+    --outline: #e2ded3;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--ink);
+    background: var(--beige);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    background: var(--beige);
+}
+
+button,
+input {
+    font: inherit;
+}
+
+.app-shell {
+    width: min(100%, 560px);
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 18px;
+}
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.15;
+}
+
+.subtitle {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.status-pill {
+    flex: 0 0 auto;
+    padding: 8px 11px;
+    border-radius: 999px;
+    background: #e5ebdd;
+    color: var(--moss-dark);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.status-pill.is-busy {
+    background: #e8e3d7;
+}
+
+.card {
+    margin: 0 0 13px;
+    padding: 14px;
+    border: 1px solid var(--outline);
+    border-radius: 18px;
+    background: var(--card);
+}
+
+.section-backdrop {
+    display: flex;
+    margin-bottom: 13px;
+    padding: 10px;
+    background: #ffffff;
+}
+
+.section-backdrop > .card {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.card h2,
+.dialog h2 {
+    margin: 0 0 12px;
+    color: var(--moss-dark);
+    font-size: 16px;
+}
+
+.subheading {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.plant-result,
+.listing-row,
+.cart-row {
+    min-width: 0;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: var(--soft-card);
+}
+
+.plant-result h3,
+.listing-row h3 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.scientific-name,
+.confidence,
+.listing-price,
+.fine-print {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.scientific-name {
+    margin: 4px 0;
+    font-style: italic;
+}
+
+.confidence {
+    margin: 4px 0 0;
+}
+
+.care-text {
+    margin: 9px 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+}
+
+.reference-image {
+    display: grid;
+    grid-template-columns: 136px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.reference-image img {
+    width: 136px;
+    height: 104px;
+    border-radius: 8px;
+    background: var(--beige);
+    object-fit: cover;
+}
+
+.attribution {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.listing-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.listing-info {
+    min-width: 0;
+}
+
+.listing-price {
+    margin: 5px 0 0;
+}
+
+.cart-row {
+    font-size: 13px;
+}
+
+.empty-state {
+    margin: 2px 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.uploaded-photo {
+    display: block;
+    width: 100%;
+    max-height: 300px;
+    border-radius: 12px;
+    background: var(--soft-card);
+    object-fit: contain;
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 17px;
+}
+
+.button {
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid var(--moss);
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    transition: filter 120ms ease, transform 120ms ease;
+}
+
+.button:hover:not(:disabled) {
+    filter: brightness(0.96);
+}
+
+.button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #9cad87;
+    outline-offset: 2px;
+}
+
+.button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.button-primary {
+    background: var(--moss);
+    color: #ffffff;
+}
+
+.button-secondary {
+    background: var(--card);
+    color: var(--moss-dark);
+}
+
+.fine-print {
+    margin: 10px 0 0;
+    text-align: center;
+    line-height: 1.45;
+}
+
+.message {
+    margin: 0 0 13px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #e8e3d7;
+    color: var(--moss-dark);
+    font-size: 13px;
+}
+
+.message.is-error {
+    background: #f5e4dc;
+    color: #763e2f;
+}
+
+.dialog {
+    width: min(92vw, 520px);
+    padding: 0;
+    border: 1px solid var(--outline);
+    border-radius: 18px;
+    background: var(--card);
+    color: var(--ink);
+}
+
+.dialog::backdrop {
+    background: rgb(35 37 31 / 62%);
+}
+
+.dialog-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+}
+
+.access-dialog label {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.access-dialog input {
+    min-height: 44px;
+    padding: 9px 11px;
+    border: 1px solid var(--outline);
+    border-radius: 9px;
+}
+
+@media (max-width: 759px) {
+    .status-pill {
+        border-radius: 0;
+    }
+
+    .section-backdrop > .card > h2 {
+        display: table;
+        max-width: 100%;
+        margin: -24px 0 22px -14px;
+        padding: 0 5px;
+        background: var(--card);
+        line-height: 1.2;
+    }
+}
+
+@media (min-width: 760px) {
+    .app-shell {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 1440px;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        padding: clamp(18px, 2.5vw, 36px);
+    }
+
+    .app-header {
+        flex: 0 0 auto;
+        margin-bottom: clamp(14px, 2vh, 24px);
+    }
+
+    h1 {
+        font-size: 30px;
+    }
+
+    .status-pill {
+        border-radius: 0;
+    }
+
+    .content-area {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 1px 2px 0 0;
+    }
+
+    .section-backdrop {
+        margin-bottom: clamp(12px, 1.5vh, 18px);
+    }
+
+    .card {
+        flex: 0 0 auto;
+        margin-bottom: clamp(12px, 1.5vh, 18px);
+        padding: 0 12px 12px;
+    }
+
+    .card > h2 {
+        display: table;
+        max-width: 100%;
+        margin: -9px 0 12px -12px;
+        padding: 0 5px;
+        background: var(--card);
+        font-size: 14px;
+        line-height: 1.2;
+    }
+
+    .plant-result,
+    .listing-row,
+    .cart-row {
+        border-radius: 0;
+    }
+
+    .plant-result h3 {
+        font-size: 16px;
+    }
+
+    .cart-row {
+        padding: 7px 11px;
+        background: transparent;
+    }
+
+    .actions {
+        flex: 0 0 auto;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: clamp(12px, 1.5vh, 18px) 0 0;
+        gap: 10px;
+    }
+
+    .fine-print {
+        flex: 0 0 auto;
+        margin: 10px 0 0;
+    }
+}
+
+@media (min-width: 1000px) {
+    .content-area {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.85fr);
+        grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas:
+            "message message"
+            "photo photo"
+            "plant listings"
+            "plant cart";
+        align-content: start;
+        gap: clamp(12px, 1.5vh, 20px) clamp(16px, 2vw, 28px);
+    }
+
+    .content-area > .message {
+        grid-area: message;
+    }
+
+    .content-area > #uploaded-card {
+        grid-area: photo;
+    }
+
+    #plant-section-backdrop {
+        grid-area: plant;
+    }
+
+    #listings-section-backdrop {
+        grid-area: listings;
+    }
+
+    #cart-section-backdrop {
+        grid-area: cart;
+    }
+
+    .section-backdrop {
+        min-height: 0;
+        margin-bottom: 0;
+    }
+
+    .section-backdrop > .card {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        flex: 1 1 auto;
+    }
+
+    #plant-list,
+    #listing-list,
+    #cart-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+    }
+}

@@ -82,13 +82,15 @@ public final class PlantViewTest
     private static void checkBusy()
     {
         PlantView view = new PlantView();
+        TestSupport.check(findButton(view, "Open Camera") == null,
+            "Camera button is not shown");
         JButton select = button(view, "Select Plant Image");
         JButton checkout = button(view, "Demo Checkout");
         PlantSnapshot populated = new PlantSnapshot(List.of(),
             List.of(TestSupport.listing()), List.of());
         view.render(populated);
-        TestSupport.check(select.isEnabled() && checkout.isEnabled()
-            && hasLabel(view, "Ready"), "Initially ready");
+        TestSupport.check(select.isEnabled() && checkout.isEnabled() && hasLabel(view, "Ready"),
+            "Initially ready");
         view.setBusy(true);
         TestSupport.check(!select.isEnabled() && !checkout.isEnabled(),
             "Busy state disables image selection and checkout");
@@ -97,8 +99,8 @@ public final class PlantViewTest
         TestSupport.check(!button(view, "Add Sample Item").isEnabled(), "New listing buttons respect busy state");
         TestSupport.check(!hasLabel(view, "Ready"), "Busy status replaces ready status");
         view.setBusy(false);
-        TestSupport.check(select.isEnabled() && checkout.isEnabled()
-            && hasLabel(view, "Ready"), "Restore ready state");
+        TestSupport.check(select.isEnabled() && checkout.isEnabled() && hasLabel(view, "Ready"),
+            "Restore ready state");
         TestSupport.check(button(view, "Add Sample Item").isEnabled(), "Restore listing buttons");
     }
 

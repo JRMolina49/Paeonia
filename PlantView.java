@@ -13,12 +13,13 @@ import java.awt.Insets;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -32,12 +33,15 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
 import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
 import javax.swing.border.AbstractBorder;
@@ -307,10 +311,10 @@ public class PlantView extends JPanel
             scientificName.setAlignmentX(Component.LEFT_ALIGNMENT);
 
             String careText = plant.getCareText().isBlank()
-                ? "Care details are not in the demo catalog."
+                ? "No care tips are available for this plant."
                 : plant.getCareText();
             JTextArea careInstructions = new JTextArea(
-                "Care Instructions: " + careText);
+                "Care Tips: " + careText);
             careInstructions.setEditable(false);
             careInstructions.setLineWrap(true);
             careInstructions.setWrapStyleWord(true);
