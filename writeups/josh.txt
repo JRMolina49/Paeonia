@@ -1,0 +1,20 @@
+Josh's Writeup 
+
+What changed from the spec, and why?
+- Our spec focused on a core feature of having shopping functionality, but our end product dropped that due to time constraints and more dedication towards
+  other features. 
+What does “separation of concerns” mean to you after this project?
+- Separation of concern used to be just a rule that said each part needed to do a certain task, but now I see the reasoning behind it. 
+  Separation of concern allows for greater control and awareness of how an application functions for both the developer and the user. 
+Where did keeping the model and view apart pay off?
+- I think the part where keeping the model and view apart paid off in allowing us to dedicate core features (such as image processing and Queue creation for the model
+  ) to respective files. View properties can be extensive and having a dedicated part for it means any bugs can be squeezed down to a single file.
+What did adding your D4 feature reveal about your design — and what would you draw differently if you started over?
+- Adding the API functionality and upgraded UI showed us how hard it would be to implement the shopping feature, and I think if we were to start over we definite would
+  keep our expectations of our product realistic to deadlines and team availability. 
+Where did MVC feel like overhead, and how did you handle it?
+- MVC felt like overhead when features were being shared amongst different parts of the MVC (such as both model and controller processes API requests). We had to 
+  make sure features like these stayed separate to reduce redundancy. 
+How did your approach to using GenAI shift across all three projects? (Draw on your GenAI notes from each deliverable.)
+- I think I started off not wanted to use AI at all, but now find myself using it when I know I can monitor it closely and make sure its output is correct and with
+  minimum impact. Some of my notes started with no AI use, but I would shift towards using it for debugging and touch ups on some code. 
