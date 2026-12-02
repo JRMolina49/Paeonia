@@ -1,0 +1,19 @@
+Conrad's Writeup
+
+What changed from the spec, and why?
+- Our spec described a larger app with plant identification, care information, shopping, and a queue for checkout. We ended up focusing more on identification and useful plant information. Shopping stayed as a sample cart rather than a real purchasing system, and we used image selection instead of direct camera capture. We also added reference photos, more detailed API handling, and a browser interface. These changes made the project more realistic for our deadline while still letting us demonstrate the model, controller, view, and FIFO queue.
+
+What does “separation of concerns” mean to you after this project?
+- To me, separation of concerns means each part of the program owns its decisions. The model decides whether an image or listing is valid and what belongs in the cart. The view decides how to display that information. The controller connects the two and handles the timing of user actions. Before this project, I mostly thought of it as organizing files. Now I see it as a way to keep one change from creating problems throughout the application.
+
+Where did keeping the model and view apart pay off?
+- It paid off most when I worked on the model and tests while the interface was changing. I could test invalid images, FIFO checkout, and preserved state without opening a window or making a real PlantNet request. The view could also be redesigned without changing how the queue worked. Passing snapshots to the view gave us a clear agreement about what information it received and kept display code from directly changing the cart.
+
+What did adding your D4 feature reveal about your design — and what would you draw differently if you started over?
+- Adding reference photos and attribution showed that a feature that looks like a UI change can affect several layers. The API response needed to carry image information through Identification, PlantDetails, and the model before the view could display it. Our snapshot design handled that reasonably well, and the queue did not need to change. If I started over, I would draw that complete data path and the failure paths more clearly. I would also make reference-image metadata its own class instead of nesting it inside PlantDetails, so the identification service depended less on that particular class.
+
+Where did MVC feel like overhead, and how did you handle it?
+- MVC felt like overhead for small actions such as adding an item, because a button click had to go through the controller, update the model, and render another snapshot. Busy states and background requests also required coordination between classes. We handled this by keeping cart rules in the model and using the same snapshot-and-render process after successful actions. That required some extra setup, but it made the behavior easier to follow when something failed.
+
+How did your approach to using GenAI shift across all three projects? (Draw on your GenAI notes from each deliverable.)
+- Across the three projects, my approach shifted toward giving GenAI smaller tasks and checking its output more carefully. Earlier, I focused more on getting an explanation or an initial approach. By this project, I was using it for implementation help, possible edge cases, debugging, and reviewing how classes fit together. Our deliverable notes reflect AI assistance with design refinement, model and test implementation, integration, and documentation. The biggest lesson for me was that generated code still needed to be checked against our contracts and actual behavior. A passing test also only established the behavior it covered; it did not prove that the live API or visual layout worked. I became more deliberate about describing what was tested and keeping the GenAI attribution accurate.
