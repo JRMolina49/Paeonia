@@ -68,7 +68,16 @@ public final class PlantModelTest
         PlantModel unknown = new PlantModel(identifier,
             id -> new CatalogResult("", List.of()));
         unknown.identify(image);
-        check(unknown.snapshot().getListings().isEmpty(), "Unknown catalog result");
+        check(unknown.snapshot().getListings().size() == 1,
+            "Unknown catalog result gets a sample listing");
+        Listing unknownListing = unknown.snapshot().getListings().get(0);
+        check(unknownListing.getSpeciesId().equals("species"),
+            "Sample listing belongs to the identified species");
+        check("Scientific (not for sale)".equals(unknownListing.getDisplayName()),
+            "Fallback listing has a plain display name");
+        unknown.addToCart(unknownListing.getId());
+        check(unknown.snapshot().getCart().size() == 1,
+            "Fallback listing can be added to the cart");
         check(unknown.snapshot().getPlant().size() == 1, "Keep identification without catalog data");
 
         // A later lookup failure must not publish a partially assembled result.
@@ -96,7 +105,8 @@ public final class PlantModelTest
             new CatalogResult("Care", "species".equals(id) ? List.of(first) : List.of()));
         multiple.identify(image);
         check(multiple.snapshot().getPlant().size() == 2, "Keep all identifications");
-        check(multiple.snapshot().getListings().size() == 1, "Combine available listings");
+        check(multiple.snapshot().getListings().size() == 2,
+            "Provide a listing for every identified species");
         identifier.results = List.of(
             new Identification("species", "Scientific", "Common", 0.9),
             new Identification("species", "Scientific", "Common", 0.8));

@@ -1,10 +1,12 @@
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.UUID;
 import javax.imageio.ImageIO;
 
 /**
@@ -83,7 +85,12 @@ public class PlantModel
                 result.getScientificName(), result.getCommonName(),
                 details.getCareText(), result.getConfidence(),
                 result.getReferenceImages()));
-            for (Listing listing : details.getListings())
+            List<Listing> plantListings = details.getListings();
+            if (plantListings.isEmpty())
+            {
+                plantListings = List.of(createSampleListing(result));
+            }
+            for (Listing listing : plantListings)
             {
                 if (!result.getSpeciesId().equals(listing.getSpeciesId()))
                 {
@@ -100,6 +107,15 @@ public class PlantModel
         List<Listing> nextListings = List.copyOf(listings.values());
         currentPlant = nextPlants;
         currentListings = nextListings;
+    }
+
+    private static Listing createSampleListing(Identification identification)
+    {
+        String listingId = "sample-" + UUID.nameUUIDFromBytes(
+            identification.getSpeciesId().getBytes(StandardCharsets.UTF_8));
+        return new Listing(listingId, identification.getSpeciesId(),
+            identification.getScientificName() + " (not for sale)",
+            "Demo plant", 500);
     }
 
     /**

@@ -74,6 +74,52 @@ public class PlantWebServerTest
     }
 
     @Test
+    public void browserCanAddGenericSampleListingForUncataloguedSpecies()
+            throws Exception
+    {
+        PlantModel model = new PlantModel(
+            image -> List.of(new Identification(
+                "orchid-species", "Orchidaceae example", "Example orchid", 0.9)),
+            speciesId -> new CatalogResult("", List.of()));
+
+        try (PlantWebServer server = new PlantWebServer(
+                new InetSocketAddress("127.0.0.1", 0), model, false, null))
+        {
+            server.start();
+            HttpClient client = HttpClient.newHttpClient();
+            String baseUrl = "http://127.0.0.1:" + server.getAddress().getPort();
+
+            HttpResponse<String> identified = client.send(
+                HttpRequest.newBuilder(URI.create(baseUrl + "/api/identify"))
+                    .header("Content-Type", "image/png")
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(TestSupport.image()))
+                    .build(),
+                HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, identified.statusCode());
+
+            JsonObject snapshot = JsonParser.parseString(identified.body())
+                .getAsJsonObject();
+            JsonObject listing = snapshot.getAsJsonArray("listings")
+                .get(0).getAsJsonObject();
+            assertEquals("orchid-species", listing.get("speciesId").getAsString());
+            assertEquals("Orchidaceae example (not for sale)",
+                listing.get("displayName").getAsString());
+
+            HttpResponse<String> added = client.send(
+                HttpRequest.newBuilder(URI.create(baseUrl + "/api/cart/add"))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(
+                        "{\"listingId\":\""
+                            + listing.get("id").getAsString() + "\"}"))
+                    .build(),
+                HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, added.statusCode());
+            assertEquals(1, JsonParser.parseString(added.body()).getAsJsonObject()
+                .getAsJsonArray("cart").size());
+        }
+    }
+
+    @Test
     public void networkModeRequiresAccessToken() throws Exception
     {
         PlantModel model = new PlantModel(

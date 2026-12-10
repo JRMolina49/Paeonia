@@ -230,8 +230,10 @@ public class OpenPlantbookCatalogTest
     }
 
     @Test
-    public void reportsRateLimitAndKeepsLocalTips() throws Exception
+    public void usesCrawl4AiForRateLimitButNotOtherOpenPlantbookErrors()
+            throws Exception
     {
+        AtomicInteger crawlRequests = new AtomicInteger();
         HttpServer server = HttpServer.create(
             new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", exchange ->
@@ -244,7 +246,20 @@ public class OpenPlantbookCatalogTest
             }
             else if ("/api/v1/plant/search".equals(path))
             {
-                respond(exchange, 429, "{}");
+                int status = exchange.getRequestURI().getRawQuery()
+                        .contains("alias=Aloe+vera") ? 429 : 500;
+                respond(exchange, status, "{}");
+            }
+            else if ("/tools/answer".equals(path))
+            {
+                crawlRequests.incrementAndGet();
+                respond(exchange, 200,
+                    "{\"data\":{\"answered\":true,\"answer\":{"
+                        + "\"text\":\"{\\\"watering\\\":\\\"Water when the surface dries\\\","
+                        + "\\\"sunlight\\\":\\\"Bright light\\\",\\\"soil\\\":\\\"\\\","
+                        + "\\\"pruning\\\":\\\"\\\",\\\"maintenance\\\":\\\"\\\"}\","
+                        + "\"sources\":[{\"title\":\"Extension\","
+                        + "\"url\":\"https://plants.example.edu/aloe\"}]}}}");
             }
             else
             {
@@ -256,14 +271,21 @@ public class OpenPlantbookCatalogTest
         {
             URI apiBase = URI.create(
                 "http://127.0.0.1:" + server.getAddress().getPort() + "/");
+            HttpClient client = HttpClient.newHttpClient();
             OpenPlantbookCatalog catalog = new OpenPlantbookCatalog(
-                localCatalog(), "client", "secret",
-                HttpClient.newHttpClient(), apiBase);
+                localCatalog(), "client", "secret", client, apiBase,
+                new Crawl4AiCareProvider("crawl-test-key", client,
+                    apiBase.resolve("/tools/answer")));
 
-            CatalogResult result = catalog.lookup("Aloe vera");
+            CatalogResult rateLimited = catalog.lookup("Aloe vera");
+            CatalogResult unavailable = catalog.lookup("Monstera deliciosa");
 
-            assertTrue(result.getCareText().contains("HTTP 429"));
-            assertTrue(result.getCareText().contains("Local catalog tips: Local care."));
+            assertTrue(rateLimited.getCareText()
+                .contains("Watering: Water when the surface dries"));
+            assertTrue(rateLimited.getCareText()
+                .contains("https://plants.example.edu/aloe"));
+            assertTrue(unavailable.getCareText().contains("HTTP 500"));
+            assertEquals(1, crawlRequests.get());
         }
         finally
         {

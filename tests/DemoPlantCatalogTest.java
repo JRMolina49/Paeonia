@@ -8,13 +8,21 @@ public class DemoPlantCatalogTest
     public void includesCareAndSampleListingForEachDemoSpecies()
     {
         LocalPlantCatalog catalog = DemoPlantCatalog.create();
-        for (String species : new String[] {"Aloe vera", "Monstera deliciosa", "Paeonia lactiflora"})
+        String[] speciesNames = {
+            "Aloe vera", "Monstera deliciosa", "Paeonia lactiflora"
+        };
+        String[] listingNames = {
+            "Aloe plant (not for sale)",
+            "Monstera plant (not for sale)",
+            "Peony plant (not for sale)"
+        };
+        for (int i = 0; i < speciesNames.length; i++)
         {
-            CatalogResult result = catalog.lookup(species);
+            CatalogResult result = catalog.lookup(speciesNames[i]);
             assertFalse(result.getCareText().isBlank());
             assertEquals(1, result.getListings().size());
-            assertEquals(species, result.getListings().get(0).getSpeciesId());
-            assertTrue(result.getListings().get(0).getDisplayName().contains("SAMPLE ONLY"));
+            assertEquals(speciesNames[i], result.getListings().get(0).getSpeciesId());
+            assertEquals(listingNames[i], result.getListings().get(0).getDisplayName());
         }
         assertTrue(catalog.lookup("unknown").getListings().isEmpty());
         assertThrows(IllegalArgumentException.class, () -> catalog.lookup(null));

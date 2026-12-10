@@ -29,11 +29,11 @@ public final class DemoPlantCatalog
 
         List<Listing> listings = List.of(
             new Listing("demo-aloe", "Aloe vera",
-                "SAMPLE ONLY - Aloe plant (not for sale)", "Demo plant", 500),
+                "Aloe plant (not for sale)", "Demo plant", 500),
             new Listing("demo-monstera", "Monstera deliciosa",
-                "SAMPLE ONLY - Monstera plant (not for sale)", "Demo plant", 1200),
+                "Monstera plant (not for sale)", "Demo plant", 1200),
             new Listing("demo-peony", "Paeonia lactiflora",
-                "SAMPLE ONLY - Peony plant (not for sale)", "Demo plant", 1500)
+                "Peony plant (not for sale)", "Demo plant", 1500)
         );
 
         return new LocalPlantCatalog(details, listings);

@@ -31,7 +31,11 @@ public final class PlantCatalogTest
             "Catalog care");
         PlantModel unknown = new PlantModel(identifier, id -> new CatalogResult("", List.of()));
         unknown.identify(image);
-        TestSupport.check(unknown.snapshot().getListings().isEmpty(), "Unknown species has no listings");
+        TestSupport.check(unknown.snapshot().getListings().size() == 1,
+            "Unknown species receives a generic sample listing");
+        TestSupport.check("Scientific (not for sale)".equals(
+            unknown.snapshot().getListings().get(0).getDisplayName()),
+            "Generic listing has a plain display name");
         TestSupport.check(unknown.snapshot().getPlant().get(0).getCareText().isEmpty(),
             "Unknown species has no invented care");
         PlantModel nullResult = new PlantModel(identifier, id -> null);

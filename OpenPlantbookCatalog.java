@@ -32,7 +32,7 @@ public final class OpenPlantbookCatalog implements PlantCatalog
     private final String clientSecret;
     private final HttpClient client;
     private final URI apiBase;
-    private final PerenualCareProvider perenualCareProvider;
+    private final Crawl4AiCareProvider crawl4AiCareProvider;
     private final ConcurrentMap<String, Optional<String>> careCache =
         new ConcurrentHashMap<>();
     private String accessToken;
@@ -49,32 +49,32 @@ public final class OpenPlantbookCatalog implements PlantCatalog
     {
         this(localCatalog, clientId, clientSecret,
             HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build(),
-            API_BASE, PerenualCareProvider.fromEnvironment());
+            API_BASE, Crawl4AiCareProvider.fromEnvironment());
     }
 
     OpenPlantbookCatalog(PlantCatalog localCatalog, String clientId,
             String clientSecret, HttpClient client, URI apiBase)
     {
         this(localCatalog, clientId, clientSecret, client, apiBase,
-            PerenualCareProvider.unconfigured(client));
+            Crawl4AiCareProvider.unconfigured(client));
     }
 
     OpenPlantbookCatalog(PlantCatalog localCatalog, String clientId,
             String clientSecret, HttpClient client, URI apiBase,
-            PerenualCareProvider perenualCareProvider)
+            Crawl4AiCareProvider crawl4AiCareProvider)
     {
         if (localCatalog == null || client == null || apiBase == null
-                || perenualCareProvider == null)
+                || crawl4AiCareProvider == null)
         {
             throw new IllegalArgumentException(
-                "Local catalog, HTTP client, API base, and fallback provider are required");
+                "Local catalog, HTTP client, API base, and care provider are required");
         }
         this.localCatalog = localCatalog;
         this.clientId = clientId;
         this.clientSecret = clientSecret;
         this.client = client;
         this.apiBase = apiBase;
-        this.perenualCareProvider = perenualCareProvider;
+        this.crawl4AiCareProvider = crawl4AiCareProvider;
     }
 
     @Override
@@ -100,7 +100,7 @@ public final class OpenPlantbookCatalog implements PlantCatalog
         String configurationMessage = configurationMessage();
         if (!configurationMessage.isBlank())
         {
-            return withPerenualFallback(
+            return withCrawl4AiFallback(
                 speciesId, commonName, configurationMessage, local);
         }
 
@@ -113,40 +113,45 @@ public final class OpenPlantbookCatalog implements PlantCatalog
             {
                 return new CatalogResult(remoteCare.get(), local.getListings());
             }
-            return withPerenualFallback(speciesId, commonName,
+            return withCrawl4AiFallback(speciesId, commonName,
                 "No care information for this species is currently available "
                     + "in Open Plantbook.", local);
         }
         catch (ServiceException exception)
         {
+            if (exception.getStatusCode() == 429)
+            {
+                return withCrawl4AiFallback(
+                    speciesId, commonName, exception.getMessage(), local);
+            }
             return withLocalCare(exception.getMessage(), local);
         }
     }
 
-    private CatalogResult withPerenualFallback(String speciesId, String commonName,
-            String openPlantbookMessage, CatalogResult local)
+    private CatalogResult withCrawl4AiFallback(String speciesId, String commonName,
+            String previousMessage, CatalogResult local)
     {
-        if (!perenualCareProvider.isConfigured())
+        if (!crawl4AiCareProvider.isConfigured())
         {
-            return withLocalCare(openPlantbookMessage
-                + " Perenual fallback is not configured. Set PERENUAL_API_KEY.",
+            return withLocalCare(previousMessage
+                + " Web-care fallback is not configured. Set CRAWL4AI_API_KEY.",
                 local);
         }
 
         try
         {
-            Optional<String> perenualCare =
-                perenualCareProvider.findCare(speciesId, commonName);
-            if (perenualCare.isPresent())
+            Optional<String> webCare =
+                crawl4AiCareProvider.findCare(speciesId, commonName);
+            if (webCare.isPresent())
             {
-                return new CatalogResult(perenualCare.get(), local.getListings());
+                return new CatalogResult(webCare.get(), local.getListings());
             }
-            return withLocalCare(openPlantbookMessage
-                + " Perenual has no exact match or care data.", local);
+            return withLocalCare(previousMessage
+                + " No sourced care tips were found by the web fallback.", local);
         }
         catch (ServiceException exception)
         {
-            return withLocalCare(openPlantbookMessage + " "
+            return withLocalCare(previousMessage + " "
                 + exception.getMessage(), local);
         }
     }
@@ -261,7 +266,8 @@ public final class OpenPlantbookCatalog implements PlantCatalog
         if (response.statusCode() != 200)
         {
             throw new ServiceException("Open Plantbook " + action
-                + " failed (HTTP " + response.statusCode() + ").");
+                + " failed (HTTP " + response.statusCode() + ").",
+                response.statusCode());
         }
         return response.body();
     }
